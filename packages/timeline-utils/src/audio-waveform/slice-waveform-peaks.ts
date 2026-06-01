@@ -25,8 +25,21 @@ export const sliceWaveformPeaks = ({
 		(startTimeInSeconds + durationInSeconds) * TARGET_SAMPLE_RATE,
 	);
 
-	return peaks.subarray(
-		Math.max(0, startPeakIndex),
-		Math.min(peaks.length, endPeakIndex),
-	);
+	const requestedLength = Math.max(0, endPeakIndex - startPeakIndex);
+	if (requestedLength === 0) {
+		return new Float32Array(0);
+	}
+
+	const result = new Float32Array(requestedLength);
+
+	const sourceStart = Math.max(0, startPeakIndex);
+	const sourceEnd = Math.min(peaks.length, endPeakIndex);
+
+	if (sourceStart < sourceEnd) {
+		const slice = peaks.subarray(sourceStart, sourceEnd);
+		const targetOffset = startPeakIndex < 0 ? -startPeakIndex : 0;
+		result.set(slice, targetOffset);
+	}
+
+	return result;
 };
