@@ -19,6 +19,10 @@ export {
 	CopyStillToClipboardRequest,
 	DeleteEffectKeyframeRequest,
 	DeleteEffectKeyframeResponse,
+	BatchDeleteSequenceKeyframesRequest,
+	BatchDeleteSequenceKeyframesResponse,
+	BatchDeleteEffectKeyframesRequest,
+	BatchDeleteEffectKeyframesResponse,
 	DeleteEffectRequest,
 	DeleteEffectRequestItem,
 	DeleteEffectResponse,
@@ -147,6 +151,8 @@ export {
 export {
 	optimisticDeleteEffectKeyframe,
 	optimisticDeleteSequenceKeyframe,
+	optimisticBatchDeleteSequenceKeyframes,
+	optimisticBatchDeleteEffectKeyframes,
 } from './optimistic-delete-keyframe';
 export {optimisticUpdateForCodeValues} from './optimistic-update-for-code-values';
 export {optimisticUpdateForEffectCodeValues} from './optimistic-update-for-effect-code-values';

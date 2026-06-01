@@ -1,6 +1,8 @@
 import {
 	optimisticDeleteEffectKeyframe,
 	optimisticDeleteSequenceKeyframe,
+	optimisticBatchDeleteSequenceKeyframes,
+	optimisticBatchDeleteEffectKeyframes,
 } from '@remotion/studio-shared';
 import type {SequencePropsSubscriptionKey, SequenceSchema} from 'remotion';
 import {callApi} from '../call-api';
@@ -86,5 +88,79 @@ export const callDeleteEffectKeyframe = ({
 				clientId,
 			}),
 		errorLabel: 'Could not delete keyframe',
+	});
+};
+
+export const callBatchDeleteSequenceKeyframes = ({
+	fileName,
+	nodePath,
+	keyframes,
+	schema,
+	setCodeValues,
+	clientId,
+}: {
+	fileName: string;
+	nodePath: SequencePropsSubscriptionKey;
+	keyframes: Array<{key: string; frame: number}>;
+	schema: SequenceSchema;
+	setCodeValues: SetCodeValues;
+	clientId: string;
+}): Promise<void> => {
+	return enqueueSavePropChange({
+		nodePath,
+		setCodeValues,
+		applyOptimistic: (prev) =>
+			optimisticBatchDeleteSequenceKeyframes({
+				previous: prev,
+				keyframes,
+			}),
+		apiCall: () =>
+			callApi('/api/batch-delete-sequence-keyframes', {
+				fileName,
+				nodePath,
+				keyframes,
+				schema,
+				clientId,
+			}),
+		errorLabel: 'Could not batch delete keyframes',
+	});
+};
+
+export const callBatchDeleteEffectKeyframes = ({
+	fileName,
+	nodePath,
+	effectIndex,
+	keyframes,
+	schema,
+	setCodeValues,
+	clientId,
+}: {
+	fileName: string;
+	nodePath: SequencePropsSubscriptionKey;
+	effectIndex: number;
+	keyframes: Array<{key: string; frame: number}>;
+	schema: SequenceSchema;
+	setCodeValues: SetCodeValues;
+	clientId: string;
+}): Promise<void> => {
+	return enqueueSavePropChange({
+		nodePath,
+		setCodeValues,
+		applyOptimistic: (prev) =>
+			optimisticBatchDeleteEffectKeyframes({
+				previous: prev,
+				effectIndex,
+				keyframes,
+			}),
+		apiCall: () =>
+			callApi('/api/batch-delete-effect-keyframes', {
+				fileName,
+				nodePath,
+				effectIndex,
+				keyframes,
+				schema,
+				clientId,
+			}),
+		errorLabel: 'Could not batch delete keyframes',
 	});
 };

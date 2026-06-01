@@ -5,6 +5,13 @@ import {showNotification} from '../Notifications/NotificationCenter';
 import {deleteSelectedKeyframe} from './delete-selected-keyframe';
 import type {SetCodeValues} from './save-sequence-prop';
 import type {TimelineSelection} from './TimelineSelection';
+import {
+	callBatchDeleteEffectKeyframes,
+	callBatchDeleteSequenceKeyframes,
+} from './call-delete-keyframe';
+import {findTrackForNodePathInfo} from './find-track-for-node-path-info';
+import {parseKeyframeFieldFromNodePath} from './parse-keyframe-field-from-node-path';
+import type {SequenceSchema} from 'remotion';
 
 const confirmDeletingDuplicatedSequences = (
 	nodePathInfos: SequenceNodePathInfo[],
@@ -248,25 +255,124 @@ export const deleteSelectedTimelineItems = ({
 				})),
 			);
 		case 'keyframe': {
-			const deletePromises = selections
-				.filter(isKeyframeSelection)
-				.map((selection) =>
-					deleteSelectedKeyframe({
-						nodePathInfo: selection.nodePathInfo,
-						frame: selection.frame,
-						sequences,
-						overrideIdsToNodePaths,
-						setCodeValues,
-						clientId,
-					}),
-				)
-				.filter((promise): promise is Promise<void> => promise !== null);
-
-			if (deletePromises.length === 0) {
+			const keyframeSelections = selections.filter(isKeyframeSelection);
+			if (keyframeSelections.length === 0) {
 				return null;
 			}
 
-			return Promise.all(deletePromises).then(() => undefined);
+			const sequenceGroups: Record<
+				string,
+				{
+					fileName: string;
+					nodePath: typeof firstSelection.nodePathInfo.sequenceSubscriptionKey;
+					schema: SequenceSchema;
+					keyframes: Array<{key: string; frame: number}>;
+				}
+			> = {};
+
+			const effectGroups: Record<
+				string,
+				{
+					fileName: string;
+					nodePath: typeof firstSelection.nodePathInfo.sequenceSubscriptionKey;
+					effectIndex: number;
+					schema: SequenceSchema;
+					keyframes: Array<{key: string; frame: number}>;
+				}
+			> = {};
+
+			for (const selection of keyframeSelections) {
+				const {nodePathInfo, frame} = selection;
+				const field = parseKeyframeFieldFromNodePath(nodePathInfo.auxiliaryKeys);
+				if (field === null) {
+					continue;
+				}
+
+				const track = findTrackForNodePathInfo({
+					sequences,
+					overrideIdsToNodePaths,
+					nodePathInfo,
+				});
+				const sequence = track?.sequence ?? null;
+				if (!sequence?.controls) {
+					continue;
+				}
+
+				const sourceFrame = frame - (track?.keyframeDisplayOffset ?? 0);
+				const nodePath = nodePathInfo.sequenceSubscriptionKey;
+				const fileName = nodePath.absolutePath;
+
+				if (field.type === 'effect') {
+					const effect = sequence.effects[field.effectIndex];
+					if (!effect) {
+						continue;
+					}
+
+					const groupKey = `${fileName}::${nodePath.nodePath}::${field.effectIndex}`;
+					if (!effectGroups[groupKey]) {
+						effectGroups[groupKey] = {
+							fileName,
+							nodePath,
+							effectIndex: field.effectIndex,
+							schema: effect.schema,
+							keyframes: [],
+						};
+					}
+					effectGroups[groupKey].keyframes.push({
+						key: field.fieldKey,
+						frame: sourceFrame,
+					});
+				} else {
+					const groupKey = `${fileName}::${nodePath.nodePath}`;
+					if (!sequenceGroups[groupKey]) {
+						sequenceGroups[groupKey] = {
+							fileName,
+							nodePath,
+							schema: sequence.controls.schema,
+							keyframes: [],
+						};
+					}
+					sequenceGroups[groupKey].keyframes.push({
+						key: field.fieldKey,
+						frame: sourceFrame,
+					});
+				}
+			}
+
+			const promises: Promise<void>[] = [];
+
+			for (const group of Object.values(sequenceGroups)) {
+				promises.push(
+					callBatchDeleteSequenceKeyframes({
+						fileName: group.fileName,
+						nodePath: group.nodePath,
+						keyframes: group.keyframes,
+						schema: group.schema,
+						setCodeValues,
+						clientId,
+					}),
+				);
+			}
+
+			for (const group of Object.values(effectGroups)) {
+				promises.push(
+					callBatchDeleteEffectKeyframes({
+						fileName: group.fileName,
+						nodePath: group.nodePath,
+						effectIndex: group.effectIndex,
+						keyframes: group.keyframes,
+						schema: group.schema,
+						setCodeValues,
+						clientId,
+					}),
+				);
+			}
+
+			if (promises.length === 0) {
+				return null;
+			}
+
+			return Promise.all(promises).then(() => undefined);
 		}
 
 		case 'sequence-prop':

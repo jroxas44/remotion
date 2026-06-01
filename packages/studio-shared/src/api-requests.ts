@@ -354,6 +354,27 @@ export type DeleteEffectKeyframeRequest = {
 
 export type DeleteEffectKeyframeResponse = SaveEffectPropsResponse;
 
+export type BatchDeleteSequenceKeyframesRequest = {
+	fileName: string;
+	nodePath: SequencePropsSubscriptionKey;
+	keyframes: Array<{key: string; frame: number}>;
+	schema: SequenceSchema;
+	clientId: string;
+};
+
+export type BatchDeleteSequenceKeyframesResponse = SaveSequencePropsResponse;
+
+export type BatchDeleteEffectKeyframesRequest = {
+	fileName: string;
+	sequenceNodePath: SequencePropsSubscriptionKey;
+	effectIndex: number;
+	keyframes: Array<{key: string; frame: number}>;
+	schema: SequenceSchema;
+	clientId: string;
+};
+
+export type BatchDeleteEffectKeyframesResponse = SaveEffectPropsResponse;
+
 export type AddEffectKeyframeRequest = {
 	fileName: string;
 	sequenceNodePath: SequencePropsSubscriptionKey;
@@ -554,6 +575,14 @@ export type ApiRoutes = {
 	'/api/delete-effect-keyframe': ReqAndRes<
 		DeleteEffectKeyframeRequest,
 		DeleteEffectKeyframeResponse
+	>;
+	'/api/batch-delete-sequence-keyframes': ReqAndRes<
+		BatchDeleteSequenceKeyframesRequest,
+		BatchDeleteSequenceKeyframesResponse
+	>;
+	'/api/batch-delete-effect-keyframes': ReqAndRes<
+		BatchDeleteEffectKeyframesRequest,
+		BatchDeleteEffectKeyframesResponse
 	>;
 	'/api/add-effect-keyframe': ReqAndRes<
 		AddEffectKeyframeRequest,

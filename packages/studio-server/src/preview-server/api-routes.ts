@@ -11,6 +11,8 @@ import {deleteEffectHandler} from './routes/delete-effect';
 import {deleteEffectKeyframeHandler} from './routes/delete-effect-keyframe';
 import {deleteJsxNodeHandler} from './routes/delete-jsx-node';
 import {deleteSequenceKeyframeHandler} from './routes/delete-sequence-keyframe';
+import {batchDeleteSequenceKeyframesHandler} from './routes/batch-delete-sequence-keyframes';
+import {batchDeleteEffectKeyframesHandler} from './routes/batch-delete-effect-keyframes';
 import {deleteStaticFileHandler} from './routes/delete-static-file';
 import {duplicateJsxNodeHandler} from './routes/duplicate-jsx-node';
 import {insertJsxElementHandler} from './routes/insert-jsx-element';
@@ -61,6 +63,8 @@ export const allApiRoutes: {
 	'/api/save-sequence-props': saveSequencePropsHandler,
 	'/api/save-effect-props': saveEffectPropsHandler,
 	'/api/delete-sequence-keyframe': deleteSequenceKeyframeHandler,
+	'/api/batch-delete-sequence-keyframes': batchDeleteSequenceKeyframesHandler,
+	'/api/batch-delete-effect-keyframes': batchDeleteEffectKeyframesHandler,
 	'/api/add-sequence-keyframe': addSequenceKeyframeHandler,
 	'/api/delete-effect-keyframe': deleteEffectKeyframeHandler,
 	'/api/add-effect-keyframe': addEffectKeyframeHandler,

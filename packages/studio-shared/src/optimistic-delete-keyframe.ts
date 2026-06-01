@@ -116,3 +116,50 @@ export const optimisticDeleteEffectKeyframe = ({
 		effects,
 	};
 };
+
+export const optimisticBatchDeleteSequenceKeyframes = ({
+	previous,
+	keyframes,
+}: {
+	previous: CanUpdateSequencePropsResponse;
+	keyframes: Array<{key: string; frame: number}>;
+}): CanUpdateSequencePropsResponse => {
+	if (!previous.canUpdate) {
+		return previous;
+	}
+
+	let current = previous;
+	for (const {key, frame} of keyframes) {
+		current = optimisticDeleteSequenceKeyframe({
+			previous: current,
+			fieldKey: key,
+			frame,
+		});
+	}
+	return current;
+};
+
+export const optimisticBatchDeleteEffectKeyframes = ({
+	previous,
+	effectIndex,
+	keyframes,
+}: {
+	previous: CanUpdateSequencePropsResponse;
+	effectIndex: number;
+	keyframes: Array<{key: string; frame: number}>;
+}): CanUpdateSequencePropsResponse => {
+	if (!previous.canUpdate) {
+		return previous;
+	}
+
+	let current = previous;
+	for (const {key, frame} of keyframes) {
+		current = optimisticDeleteEffectKeyframe({
+			previous: current,
+			effectIndex,
+			fieldKey: key,
+			frame,
+		});
+	}
+	return current;
+};
