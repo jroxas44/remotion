@@ -11,11 +11,12 @@ export const initializeCli = async (
 	remotionRoot: string,
 ): Promise<LogLevel> => {
 	const appliedName = await loadConfig(remotionRoot);
-
-	parseCommandLine();
+	const [command] = parsedCli._;
 	const logLevel = BrowserSafeApis.options.logLevelOption.getValue({
 		commandLine: parsedCli,
 	}).value;
+
+	parseCommandLine(command, logLevel);
 	// Only now Log.verbose is available
 	Log.verbose(
 		{indent: false, logLevel},
